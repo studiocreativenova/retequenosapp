@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
   const o = (ofertas || []).sort((a, b) => (a.fecha ? 0 : 1) - (b.fecha ? 0 : 1))[0];
   if (!o) return json({ enviadas: 0, motivo: "Hoy no hay oferta activa" });
 
-  webpush.setVapidDetails("https://retequenos.vercel.app", Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);
+  webpush.setVapidDetails("https://retequenosapp.pages.dev", Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);
   const payload = JSON.stringify({ titulo: o.titulo, mensaje: o.mensaje, url: "./?oferta=hoy" });
 
   const { data: subs } = await db.from("suscripciones").select("*");

@@ -1,0 +1,3 @@
+# No publicar los archivos internos de Supabase ni las notas.
+/supabase/*  /  302
+/LEEME.md    /  302

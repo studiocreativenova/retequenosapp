@@ -1,6 +1,6 @@
 # App Retequeños: ofertas del día y notificación diaria
 
-Todo corre en planes gratis: Vercel (la web/app), Supabase (ofertas, pedidos, suscriptores y el envío automático).
+Todo corre en planes gratis: Cloudflare Pages (la web/app, permite uso comercial), Supabase (ofertas, pedidos, suscriptores y el envío automático).
 
 ## Qué hace
 - **Oferta de hoy** arriba de la app, con el calendario de la semana. Los productos en oferta muestran el precio rebajado y el anterior tachado, y el carrito suma el ahorro.
@@ -16,6 +16,7 @@ Todo corre en planes gratis: Vercel (la web/app), Supabase (ofertas, pedidos, su
 | `menu.js` | Carta (49 productos, precios del repo RETEQUE-OS) |
 | `ofertas.js` | Calendario semanal base y cálculo de descuentos |
 | `logo.jpg`, `logo-sm.jpg` | Logo de Retequeños |
+| `_headers`, `_redirects` | Configuración de Cloudflare Pages |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | App instalable y recepción de notificaciones |
 | `config.example.js` | Copiar como `config.js` con tus claves |
 | `supabase/schema.sql` | Tablas, permisos, ofertas iniciales y el horario diario |
@@ -35,7 +36,8 @@ Sin `config.js` la app abre en **modo demo** (clave del panel: 1488).
    ```
 4. **SQL**: en `supabase/schema.sql` cambia TU-PROYECTO, TU_ANON_KEY y TU_CLAVE_CRON, pégalo en SQL Editor y dale Run.
 5. **config.js**: copia `config.example.js` a `config.js` con la URL, la anon key y la clave VAPID pública.
-6. **Vercel** (plan Hobby): sube la carpeta (arrastrando o desde GitHub). Queda en algo como `retequenos.vercel.app`. Cambia esa dirección también en la función (`setVapidDetails`) si usas otra.
+6. **Cloudflare Pages** (gratis, permite uso comercial): Workers & Pages → Create → Pages → Connect to Git → `retequenosapp`. Framework preset: *None*, Build command: vacío, Build output directory: `/`. Cada push a `main` se publica solo. Queda en algo como `retequenosapp.pages.dev`. Pon esa dirección en la función (`setVapidDetails`).
+   - `_headers` evita que el celular guarde versiones viejas de la app y del service worker. `_redirects` no deja abrir `supabase/` ni este archivo desde la web.
 
 ## Cómo le llega al cliente
 - **Android (Chrome)**: abre el link, toca 🔔 Avisos y acepta. Le llega aunque no tenga la app abierta.
