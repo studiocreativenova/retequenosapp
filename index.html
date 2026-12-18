@@ -240,7 +240,7 @@ footer.ft p{font-weight:600;margin:14px 0 0}
     <h3>Entrar al panel</h3>
     <form id="loginf">
       <div id="loginlive"><label for="lmail">Correo</label><input id="lmail" type="email" autocomplete="username"><label for="lpass">Contraseña</label><input id="lpass" type="password" autocomplete="current-password"></div>
-      <div id="logindemo"><label for="lpin">Clave del demo</label><input id="lpin" inputmode="numeric" type="password" placeholder="1488"><p class="note">En el demo la clave es 1488.</p></div>
+      <div id="logindemo"><label for="lpin">Clave</label><input id="lpin" inputmode="numeric" type="password"><p class="note" id="pinhint"></p></div>
       <button class="btn">Entrar</button><p class="note" id="lerr"></p>
     </form>
   </div>
@@ -532,7 +532,7 @@ addEventListener("hashchange", route);
 
 // ---------- demo ----------
 function demo() {
-  $("demobar").hidden = false;
+  $("demobar").hidden = false; $("pinhint").textContent = "En el demo la clave es 1488.";
   const h = hoyLima().dia;
   $("fakeday").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<option value="${d}"${d === h ? " selected" : ""}>${DIAS[d]}${d === h ? " (hoy)" : ""}</option>`).join("");
   $("fakeday").onchange = () => { simDia = Number($("fakeday").value); filtro = "Todo"; renderHero(); renderList() };
