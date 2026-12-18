@@ -40,7 +40,7 @@ header.top{background:var(--blk)!important;color:var(--cream)!important;border-b
 .sp{flex:1}
 .ib{background:transparent;color:var(--ink);border:2px solid var(--line);display:flex;align-items:center;gap:6px}
 .ib.go{background:var(--red);border-color:var(--red);color:#fff}
-@media(max-width:520px){.ib.go{display:none}}
+@media(max-width:520px){.ib.go{display:none}.ib{padding:0 12px}#belltx{display:none}}
 .hero{background:#111;color:#fff;padding:30px 0 0;overflow:hidden;border-top:6px solid var(--yel)}
 .today{position:relative;padding-bottom:26px}
 .today .tag{display:inline-block;background:var(--yel);color:#111;font-weight:800;font-size:13px;border-radius:99px;padding:4px 14px;text-transform:uppercase}
@@ -189,6 +189,7 @@ footer.ft p{font-weight:600;margin:14px 0 0}
 <header class="top"><div class="wrap">
   <div class="brand"><img src="logo.jpg" alt=""><div><div class="logo bal">Retequeños</div><div class="sub">Tequeños y pizzas en Tacna</div></div></div>
   <div class="sp"></div>
+  <button class="ib" id="cuentabtn" type="button" aria-label="Mi cuenta">👤 <span id="cuentatx">Ingresar</span></button>
   <button class="ib" id="bell" type="button" aria-label="Activar avisos de ofertas">🔔 <span id="belltx">Avisos</span></button>
   <button class="ib go" id="pideya" type="button">¡Pide ya!</button>
 </div></header>
@@ -275,6 +276,33 @@ footer.ft p{font-weight:600;margin:14px 0 0}
   </div>
 </div></div>
 
+<div class="sheet" id="cuenta" role="dialog" aria-modal="true" aria-label="Mi cuenta"><div class="box">
+  <div style="display:flex;align-items:center"><h3 id="cuentah">Mi cuenta</h3><div class="sp"></div><button class="btn2" id="closecuenta" type="button">Cerrar</button></div>
+  <div id="accout">
+    <div class="modopick"><button type="button" class="on" id="tabreg">Crear cuenta</button><button type="button" id="tabin">Ya tengo cuenta</button></div>
+    <form id="accf">
+      <div id="regx"><label for="anombre">Nombre</label><input id="anombre" autocomplete="name">
+      <label for="acel">Celular</label><input id="acel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"></div>
+      <label for="amail">Correo</label><input id="amail" type="email" required autocomplete="email">
+      <label for="apass">Contraseña</label><input id="apass" type="password" required minlength="6" autocomplete="new-password">
+      <button class="btn" id="accbtn">Crear mi cuenta</button>
+      <p class="note" id="accerr"></p>
+    </form>
+    <p class="note">Con tu cuenta guardamos tu dirección, ves tus pedidos y los repites con un toque.</p>
+  </div>
+  <div id="accin" hidden>
+    <form id="perf">
+      <label for="pnombre">Nombre</label><input id="pnombre" autocomplete="name">
+      <label for="pcel">Celular</label><input id="pcel" inputmode="tel" autocomplete="tel">
+      <label for="pdir">Dirección de entrega</label><input id="pdir" autocomplete="street-address" placeholder="Calle, número, distrito">
+      <label for="pref">Referencia</label><input id="pref" placeholder="Ej. frente al parque">
+      <button class="btn">Guardar mis datos</button><p class="note" id="perfok"></p>
+    </form>
+    <h3 style="font-size:30px;margin-top:22px">Mis pedidos</h3>
+    <div id="hist"></div>
+    <button class="btn btn2" id="salir" type="button">Cerrar sesión</button>
+  </div>
+</div></div>
 <div class="sheet" id="cart" role="dialog" aria-modal="true" aria-label="Tu pedido"><div class="box">
   <div style="display:flex;align-items:center"><h3>Tu pedido</h3><div class="sp"></div><button class="btn2" id="closecart" type="button">Cerrar</button></div>
   <div id="items"></div>
@@ -419,7 +447,7 @@ document.addEventListener("click", e => {
   const md = e.target.closest("[data-modo]");
   if (md) { setModo(md.dataset.modo); renderCart(); if (md.classList.contains("mcard")) $("chips").scrollIntoView({ behavior: "smooth" }) }
 });
-$("opencart").onclick = () => { if (!modo) setModo("delivery"); renderCart(); $("cart").classList.add("open") };
+$("opencart").onclick = () => { if (!modo) setModo("delivery"); renderCart(); llenarCheckout(); $("cart").classList.add("open") };
 $("closecart").onclick = () => $("cart").classList.remove("open");
 $("cart").onclick = e => { if (e.target === $("cart")) $("cart").classList.remove("open") };
 $("checkout").onsubmit = async e => {
@@ -427,11 +455,103 @@ $("checkout").onsubmit = async e => {
   if (!lineas().length) return;
   const f = { modo: modo || "delivery", nombre: $("cname").value.trim(), celular: $("cphone").value.trim(), direccion: modo === "retiro" ? "Retira en local" : $("caddr").value.trim(), referencia: $("cref").value.trim(), pago: document.querySelector("[name=pay]:checked").value };
   const txt = textoPedido(f);
-  if (LIVE) await sb.from("pedidos").insert({ ...f, detalle: lineas().map(l => ({ id: l.p.id, nombre: l.p.name, cant: l.q, precio: l.unit, dscto: l.pct })), total: lineas().reduce((a, l) => a + l.q * l.unit, 0) });
+  await cuenta.guardarPedido({ ...f, detalle: lineas().map(l => ({ id: l.p.id, nombre: l.p.name, cant: l.q, precio: l.unit, dscto: l.pct })), total: lineas().reduce((a, l) => a + l.q * l.unit, 0) });
   const url = `https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
   $("sent").innerHTML = `Listo. Si WhatsApp no se abrió, <a href="${url}" target="_blank" rel="noopener">tócalo aquí</a> (912 266 950).`;
   const w = window.open(url, "_blank"); if (!w) location.href = url;
 };
+
+// ---------- cuenta del cliente ----------
+// LIVE: Supabase Auth (correo + contraseña) y tablas perfiles / pedidos. Demo: todo en este navegador.
+let usuario = null, perfil = null;
+const cuenta = {
+  async sesion() {
+    if (LIVE) { const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null }
+    return store.get("rt_demo_user", null);
+  },
+  async registrar(nombre, celular, email, pass) {
+    if (LIVE) {
+      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { nombre, celular } } });
+      if (error) throw error;
+      if (!data.session) throw new Error("Revisa tu correo para confirmar la cuenta.");
+      return data.user;
+    }
+    const u = { id: "demo-" + Date.now(), email }; store.set("rt_demo_user", u);
+    store.set("rt_demo_perfil", { nombre, celular, direccion: "", referencia: "" }); return u;
+  },
+  async entrar(email, pass) {
+    if (LIVE) { const { data, error } = await sb.auth.signInWithPassword({ email, password: pass }); if (error) throw new Error("Correo o contraseña incorrectos."); return data.user }
+    const u = store.get("rt_demo_user", null); if (!u || u.email !== email) throw new Error("No hay una cuenta con ese correo en este celular."); return u;
+  },
+  async salir() { if (LIVE) await sb.auth.signOut(); else store.set("rt_demo_user", null) },
+  async perfil() {
+    if (LIVE) { const { data } = await sb.from("perfiles").select("*").eq("id", usuario.id).maybeSingle(); return data || {} }
+    return store.get("rt_demo_perfil", {});
+  },
+  async guardarPerfil(p) {
+    if (LIVE) { const { error } = await sb.from("perfiles").update(p).eq("id", usuario.id); if (error) throw error; return }
+    store.set("rt_demo_perfil", { ...store.get("rt_demo_perfil", {}), ...p });
+  },
+  async pedidos() {
+    if (LIVE) { const { data } = await sb.from("pedidos").select("*").eq("user_id", usuario.id).order("creado", { ascending: false }).limit(20); return data || [] }
+    return store.get("rt_demo_pedidos", []);
+  },
+  async guardarPedido(p) {
+    if (LIVE) return sb.from("pedidos").insert({ ...p, user_id: usuario ? usuario.id : null });
+    if (usuario) store.set("rt_demo_pedidos", [{ ...p, creado: new Date().toISOString(), estado: "recibido" }, ...store.get("rt_demo_pedidos", [])].slice(0, 20));
+  }
+};
+function pintarCuentaBtn() { $("cuentatx").textContent = usuario ? ((perfil && perfil.nombre) || "Mi cuenta").split(" ")[0] : "Ingresar" }
+function llenarCheckout() {
+  if (!perfil) return;
+  if (!$("cname").value) $("cname").value = perfil.nombre || "";
+  if (!$("cphone").value) $("cphone").value = perfil.celular || "";
+  if (!$("caddr").value) $("caddr").value = perfil.direccion || "";
+  if (!$("cref").value && perfil.referencia) $("cref").value = perfil.referencia;
+}
+let modoReg = true;
+function tabs(reg) {
+  modoReg = reg; $("tabreg").classList.toggle("on", reg); $("tabin").classList.toggle("on", !reg);
+  $("regx").hidden = !reg; $("accbtn").textContent = reg ? "Crear mi cuenta" : "Entrar";
+  $("apass").autocomplete = reg ? "new-password" : "current-password"; $("accerr").textContent = "";
+}
+async function abrirCuenta() {
+  $("cuenta").classList.add("open");
+  $("accout").hidden = !!usuario; $("accin").hidden = !usuario;
+  $("cuentah").textContent = usuario ? "Hola, " + ((perfil && perfil.nombre) || "") : "Mi cuenta";
+  if (!usuario) return;
+  ["nombre", "celular", "direccion", "referencia"].forEach((k, i) => $(["pnombre", "pcel", "pdir", "pref"][i]).value = (perfil && perfil[k]) || "");
+  const ps = await cuenta.pedidos();
+  $("hist").innerHTML = ps.length ? ps.map((p, i) => `<div class="ofr"><div><span class="t">${esc(new Date(p.creado).toLocaleDateString("es-PE", { day: "numeric", month: "short" }))} · ${soles(p.total)}</span>
+    <div class="note">${esc((p.detalle || []).map(d => d.cant + " x " + d.nombre).join(", "))}</div><div class="note">${p.modo === "retiro" ? "Pide y retira" : "Retedelivery"} · ${esc(p.estado || "recibido")}</div></div>
+    <button class="mini" type="button" data-rep="${i}" style="background:var(--red);color:#fff">Repetir</button></div>`).join("") : `<p class="note">Todavía no tienes pedidos.</p>`;
+  $("hist").onclick = e => {
+    const b = e.target.closest("[data-rep]"); if (!b) return;
+    const p = ps[Number(b.dataset.rep)]; cart = {};
+    (p.detalle || []).forEach(d => { if (MENU.find(m => m.id === d.id)) cart[d.id] = d.cant });
+    if (p.modo) setModo(p.modo);
+    $("cuenta").classList.remove("open"); renderBar(); renderCart(); llenarCheckout(); $("cart").classList.add("open");
+  };
+}
+$("cuentabtn").onclick = abrirCuenta;
+$("closecuenta").onclick = () => $("cuenta").classList.remove("open");
+$("cuenta").onclick = e => { if (e.target === $("cuenta")) $("cuenta").classList.remove("open") };
+$("tabreg").onclick = () => tabs(true); $("tabin").onclick = () => tabs(false);
+$("accf").onsubmit = async e => {
+  e.preventDefault(); $("accerr").textContent = "";
+  try {
+    usuario = modoReg
+      ? await cuenta.registrar($("anombre").value.trim(), $("acel").value.trim(), $("amail").value.trim(), $("apass").value)
+      : await cuenta.entrar($("amail").value.trim(), $("apass").value);
+    perfil = await cuenta.perfil(); pintarCuentaBtn(); llenarCheckout(); $("accf").reset(); abrirCuenta();
+  } catch (err) { $("accerr").textContent = /registered|already/i.test(err.message) ? "Ese correo ya tiene cuenta. Toca \"Ya tengo cuenta\"." : err.message }
+};
+$("perf").onsubmit = async e => {
+  e.preventDefault();
+  const p = { nombre: $("pnombre").value.trim(), celular: $("pcel").value.trim(), direccion: $("pdir").value.trim(), referencia: $("pref").value.trim() };
+  try { await cuenta.guardarPerfil(p); perfil = { ...perfil, ...p }; pintarCuentaBtn(); $("perfok").textContent = "Guardado." } catch (err) { $("perfok").textContent = "No se pudo guardar: " + err.message }
+};
+$("salir").onclick = async () => { await cuenta.salir(); usuario = perfil = null; logueado = false; pintarCuentaBtn(); $("cuenta").classList.remove("open") };
 
 // ---------- notificaciones ----------
 function toast(t, m) {
@@ -510,15 +630,20 @@ $("sendnow").onclick = async () => {
 };
 $("loginf").onsubmit = async e => {
   e.preventDefault(); $("lerr").textContent = "";
-  if (LIVE) { const { error } = await sb.auth.signInWithPassword({ email: $("lmail").value, password: $("lpass").value }); if (error) return $("lerr").textContent = "Correo o contraseña incorrectos." }
+  if (LIVE) { const { error } = await sb.auth.signInWithPassword({ email: $("lmail").value, password: $("lpass").value }); if (error) return $("lerr").textContent = "Correo o contraseña incorrectos."; if (!(await esAdmin())) return $("lerr").textContent = "Esta cuenta no es del local." }
   else if ($("lpin").value !== "1488") return $("lerr").textContent = "Clave incorrecta.";
   logueado = true; route();
 };
+async function esAdmin() {
+  const { data: s } = await sb.auth.getSession(); if (!s.session) return false;
+  const { data } = await sb.from("perfiles").select("es_admin").eq("id", s.session.user.id).maybeSingle();
+  return !!(data && data.es_admin);
+}
 async function route() {
   const adm = location.hash === "#admin";
   document.body.classList.toggle("adm", adm);
   if (!adm) return;
-  if (LIVE && !logueado) { const { data } = await sb.auth.getSession(); logueado = !!data.session }
+  if (LIVE && !logueado) logueado = await esAdmin();
   $("login").hidden = logueado; $("panel").hidden = !logueado;
   $("loginlive").hidden = !LIVE; $("logindemo").hidden = LIVE;
   if (logueado) {
@@ -551,6 +676,8 @@ async function start() {
   const one = gal.map(([x]) => /\.jpg|^data:/.test(x) ? `<figure><img src="${x}" alt="" loading="lazy"></figure>` : `<div class="txt">${x}</div>`).join("");
   $("galfila").innerHTML = one + one;
   const m0 = store.get("rt_modo", null); if (m0) setModo(m0);
+  if (!LIVE && CFG) $("cuentabtn").style.display = "none"; // las cuentas necesitan Supabase
+  else { usuario = await cuenta.sesion(); if (usuario) perfil = await cuenta.perfil(); pintarCuentaBtn() }
   renderHero(); renderList(); route();
 }
 start();

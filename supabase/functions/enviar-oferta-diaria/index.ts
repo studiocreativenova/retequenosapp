@@ -21,12 +21,14 @@ Deno.serve(async (req) => {
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-  // Solo pg_cron (con la clave secreta) o alguien con login del local puede disparar el envío.
+  // Solo pg_cron (con la clave secreta) o la cuenta del local (es_admin) puede disparar el envío.
   const esCron = req.headers.get("x-cron-secret") === Deno.env.get("CRON_SECRET");
   if (!esCron) {
     const token = (req.headers.get("Authorization") || "").replace("Bearer ", "");
     const { data } = await db.auth.getUser(token);
     if (!data?.user) return json({ error: "No autorizado" }, 401);
+    const { data: p } = await db.from("perfiles").select("es_admin").eq("id", data.user.id).maybeSingle();
+    if (!p?.es_admin) return json({ error: "Solo el local puede enviar" }, 403);
   }
 
   const { fecha, dia } = hoyLima();

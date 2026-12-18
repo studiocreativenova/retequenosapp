@@ -7,6 +7,7 @@ Todo corre en planes gratis: Cloudflare Pages (la web/app, permite uso comercial
 - **Calendario semanal** que se repite solo (Martes de Retequeños 10 % en toda la carta, Lunes de pizza, Jueves de combos, etc.).
 - **Ofertas del día puntuales**: desde el panel (`/#admin`) el local elige fecha, %, título, mensaje y a qué aplica (toda la carta, una categoría o productos sueltos). Ganan sobre la semanal ese día.
 - **Notificación diaria** a las 4:30 p. m. hora de Tacna con la oferta del día, a todos los que tocaron 🔔 Avisos. También hay botón "Enviar la de hoy ahora".
+- **Cuentas de clientes** (👤): registro con correo y contraseña, datos guardados que se llenan solos en el pedido, historial de pedidos y botón Repetir.
 - Pedido por WhatsApp (912 266 950) con el detalle y el descuento ya calculado, y se guarda en la tabla `pedidos`.
 
 ## Archivos
@@ -27,7 +28,8 @@ Sin `config.js` la app abre en **modo demo** (clave del panel: 1488).
 ## Puesta en marcha (unos 30 minutos, una sola vez)
 1. **Supabase** (supabase.com, plan Free): crea un proyecto en la región São Paulo.
    - Database → Extensions: activa `pg_cron` y `pg_net`.
-   - Authentication → Users → Add user: el correo y contraseña del local (con eso entra al panel).
+   - Authentication → Sign In / Providers → Email: deja **Email** activado y **apaga "Confirm email"** (así los clientes se registran al toque y no chocamos con el límite de correos del plan gratis).
+   - Regístrate tú en la app con el correo del local y luego corre en SQL Editor la línea `update perfiles set es_admin = true ...` que está en el schema. Con eso tu cuenta entra al panel.
 2. **Claves de notificación**: en una compu con Node, `npx web-push generate-vapid-keys`. Te da una pública y una privada.
 3. **Función de envío**: con la CLI de Supabase,
    ```
