@@ -544,7 +544,7 @@ async function start() {
     await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"; s.onload = ok; s.onerror = ko; document.head.appendChild(s) });
     sb = supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-  } else if (!CFG) demo(); else $("bell").hidden = true; // sin Supabase todavía no hay avisos reales
+  } else if (!CFG) demo(); else $("bell").style.display = "none"; // sin Supabase todavía no hay avisos reales
   await cargarOfertas();
   opcionesAlcance(); $("nfecha").value = hoyLima().fecha;
   const gal = [["foto-pizza-estira2.jpg"], ["foto-tequenos-1.jpg"], ["Se estira."], ["foto-mordida.jpg"], ["foto-tequenos-caen.jpg"], ["Cruje."], ["foto-pizza-mesa.jpg"], ["foto-tequenos-2.jpg"], ["Se antoja."], ["foto-tequenos-queso.jpg"], ["foto-tequenos-3.jpg"]];
